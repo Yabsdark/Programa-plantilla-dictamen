@@ -32,6 +32,8 @@ class ReviewWindow(tk.Toplevel):
     ) -> None:
         super().__init__(parent)
 
+        ui_config.apply_theme(self)
+
         self.title("Revisión de datos")
         self.geometry(ui_config.REVIEW_WINDOW_SIZE)
 
@@ -61,7 +63,7 @@ class ReviewWindow(tk.Toplevel):
         info.pack(anchor="w", pady=(0, pad))
 
         # Canvas + scrollbars para tabla
-        canvas = tk.Canvas(root, highlightthickness=0)
+        canvas = tk.Canvas(root, highlightthickness=0, bg=ui_config.COLOR_FONDO)
         vsb = ttk.Scrollbar(root, orient="vertical", command=canvas.yview)
         hsb = ttk.Scrollbar(root, orient="horizontal", command=canvas.xview)
         canvas.configure(yscrollcommand=vsb.set, xscrollcommand=hsb.set)
@@ -84,14 +86,12 @@ class ReviewWindow(tk.Toplevel):
 
         # Encabezados
         columns = list(self._df.columns)
-        header_style = {"padding": (6, 4)}
-
         for col_idx, col_name in enumerate(columns):
             lbl = tk.Label(
                 table_frame,
                 text=str(col_name),
-                bg=ui_config.COLOR_HEADER_BG,
-                fg=ui_config.COLOR_HEADER_FG,
+                bg=ui_config.COLOR_PRIMARIO,
+                fg=ui_config.COLOR_TEXTO,
                 anchor="w",
                 padx=6,
                 pady=4,
@@ -104,8 +104,8 @@ class ReviewWindow(tk.Toplevel):
         tk.Label(
             table_frame,
             text="Título",
-            bg=ui_config.COLOR_HEADER_BG,
-            fg=ui_config.COLOR_HEADER_FG,
+            bg=ui_config.COLOR_PRIMARIO,
+            fg=ui_config.COLOR_TEXTO,
             anchor="w",
             padx=6,
             pady=4,
@@ -114,8 +114,8 @@ class ReviewWindow(tk.Toplevel):
         tk.Label(
             table_frame,
             text="Concepto",
-            bg=ui_config.COLOR_HEADER_BG,
-            fg=ui_config.COLOR_HEADER_FG,
+            bg=ui_config.COLOR_PRIMARIO,
+            fg=ui_config.COLOR_TEXTO,
             anchor="w",
             padx=6,
             pady=4,
@@ -179,9 +179,12 @@ class ReviewWindow(tk.Toplevel):
         ttk.Button(btn_frame, text=ui_config.BTN_CANCEL_TEXT, command=self._on_cancel).pack(
             side=tk.RIGHT
         )
-        ttk.Button(btn_frame, text=ui_config.BTN_ACCEPT_TEXT, command=self._on_accept).pack(
-            side=tk.RIGHT, padx=(0, pad)
-        )
+        ttk.Button(
+            btn_frame,
+            text=ui_config.BTN_ACCEPT_TEXT,
+            command=self._on_accept,
+            style="Accent.TButton",
+        ).pack(side=tk.RIGHT, padx=(0, pad))
 
     def _on_cancel(self) -> None:
         self.destroy()

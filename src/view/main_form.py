@@ -20,6 +20,8 @@ class MainForm(tk.Tk):
     def __init__(self) -> None:
         super().__init__()
 
+        ui_config.apply_theme(self)
+
         self.title(ui_config.APP_TITLE)
         self.geometry(ui_config.MAIN_WINDOW_SIZE)
         self.configure(bg=ui_config.COLOR_BG)
@@ -41,17 +43,23 @@ class MainForm(tk.Tk):
         ttk.Label(container, text="Ruta del Excel:").grid(row=0, column=0, sticky="w")
         path_entry = ttk.Entry(container, textvariable=self._excel_path_var, width=80)
         path_entry.grid(row=1, column=0, sticky="we", padx=(0, pad))
-        ttk.Button(container, text=ui_config.BTN_BROWSE_TEXT, command=self._on_browse).grid(
-            row=1, column=1, sticky="e"
-        )
+        ttk.Button(
+            container,
+            text=ui_config.BTN_BROWSE_TEXT,
+            command=self._on_browse,
+            style="TButton",
+        ).grid(row=1, column=1, sticky="e")
 
         # Hojas
         ttk.Label(container, text="Hoja:").grid(row=2, column=0, sticky="w", pady=(pad, 0))
         self._sheet_combo = ttk.Combobox(container, textvariable=self._sheet_var, state="readonly")
         self._sheet_combo.grid(row=3, column=0, sticky="we", padx=(0, pad))
-        ttk.Button(container, text="Cargar hojas", command=self._on_load_sheets).grid(
-            row=3, column=1, sticky="e"
-        )
+        ttk.Button(
+            container,
+            text="Cargar hojas",
+            command=self._on_load_sheets,
+            style="TButton",
+        ).grid(row=3, column=1, sticky="e")
 
         # Filas
         rows_frame = ttk.Frame(container)
@@ -66,9 +74,12 @@ class MainForm(tk.Tk):
         )
 
         # Ejecutar
-        ttk.Button(container, text=ui_config.BTN_RUN_TEXT, command=self._on_run).grid(
-            row=5, column=0, columnspan=2, sticky="e", pady=(pad, 0)
-        )
+        ttk.Button(
+            container,
+            text=ui_config.BTN_RUN_TEXT,
+            command=self._on_run,
+            style="Accent.TButton",
+        ).grid(row=5, column=0, columnspan=2, sticky="e", pady=(pad, 0))
 
         container.columnconfigure(0, weight=1)
 
