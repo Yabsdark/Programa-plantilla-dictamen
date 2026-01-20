@@ -146,3 +146,27 @@ BTN_BROWSE_TEXT = "Buscar..."
 BTN_RUN_TEXT = "Ejecutar"
 BTN_ACCEPT_TEXT = "Aceptar"
 BTN_CANCEL_TEXT = "Cancelar"
+
+# Zoom (Ctrl + scroll)
+BTN_RESET_ZOOM_TEXT = "Zoom 100%"
+BTN_ZOOM_IN_TEXT = "+"
+BTN_ZOOM_OUT_TEXT = "-"
+ZOOM_STEP = 0.10
+ZOOM_MIN = 0.80
+ZOOM_MAX = 1.60
+
+# Tooltips
+TOOLTIP_DELAY_MS = 450
+TOOLTIP_WRAPLEN = 420
+
+# Textos de tooltips (edítalos aquí)
+TOOLTIPS: dict[str, str] = {
+	"btn_browse": "Busca un archivo Excel en tu equipo.",
+	"btn_load_sheets": "Lee el Excel y carga la lista de hojas disponibles.",
+	"btn_run": "Abre la ventana de revisión con el rango de filas indicado.",
+	"btn_reset_zoom": "Restablece el zoom al 100%.",
+	"btn_zoom_in": "Aumenta el zoom (también: Ctrl + rueda).",
+	"btn_zoom_out": "Disminuye el zoom (también: Ctrl + rueda).",
+	"btn_accept": "Guarda Título y Concepto en el Excel y cierra.",
+	"btn_cancel": "Cierra sin guardar cambios.",
+}

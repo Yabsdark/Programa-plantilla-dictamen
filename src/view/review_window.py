@@ -11,6 +11,8 @@ import pandas as pd
 from src.config import ui_config
 from src.config.diccionario_map import EMPTY_OPTION, TITLE_OPTIONS, TITLE_TO_CONCEPTS
 from src.controller.excel_controller import open_file_in_os, write_title_concept_to_excel
+from src.view.tooltip import TooltipStyle, attach_tooltip
+from src.view.zoom import ZoomConfig, get_zoom_manager
 
 
 @dataclass
@@ -37,6 +39,12 @@ class ReviewWindow(tk.Toplevel):
         self.title("Revisión de datos")
         self.geometry(ui_config.REVIEW_WINDOW_SIZE)
 
+        # En Windows, abrir maximizada ayuda mucho a la legibilidad.
+        try:
+            self.state("zoomed")
+        except Exception:
+            pass
+
         self._excel_path = excel_path
         self._sheet_name = sheet_name
         self._df = df
@@ -44,14 +52,33 @@ class ReviewWindow(tk.Toplevel):
 
         self._row_widgets: list[RowSelectionWidgets] = []
 
+        self._zoom = get_zoom_manager(
+            self,
+            config=ZoomConfig(
+                step=ui_config.ZOOM_STEP,
+                min_factor=ui_config.ZOOM_MIN,
+                max_factor=ui_config.ZOOM_MAX,
+            ),
+        )
+        self._zoom.install(self)
+
+        self._zoom_label_var = tk.StringVar(value="Zoom: 100%")
+        self._zoom.add_listener(self._on_zoom_change)
+
         self._build_ui()
 
-        # Ventana modal ligera
-        self.transient(parent)
+        # Modal sin forzar estilo de diálogo (en Windows `transient` puede ocultar minimizar/maximizar)
         self.grab_set()
 
     def _build_ui(self) -> None:
         pad = ui_config.PADDING
+
+        tooltip_style = TooltipStyle(
+            bg=ui_config.COLOR_PRIMARIO,
+            fg=ui_config.COLOR_TEXTO,
+            padding=(10, 8),
+            wraplength=ui_config.TOOLTIP_WRAPLEN,
+        )
 
         root = ttk.Frame(self, padding=pad)
         root.pack(fill=tk.BOTH, expand=True)
@@ -78,8 +105,20 @@ class ReviewWindow(tk.Toplevel):
         def _on_frame_configure(_: object) -> None:
             canvas.configure(scrollregion=canvas.bbox("all"))
 
+            # Si el contenido es más ancho que el canvas, deja que crezca para habilitar scroll horizontal.
+            try:
+                desired_width = max(canvas.winfo_width(), table_frame.winfo_reqwidth())
+                canvas.itemconfig(window_id, width=desired_width)
+            except Exception:
+                pass
+
         def _on_canvas_configure(_: object) -> None:
-            canvas.itemconfig(window_id, width=canvas.winfo_width())
+            # Ajusta al menos al ancho del canvas, pero sin bloquear el scroll horizontal.
+            try:
+                desired_width = max(canvas.winfo_width(), table_frame.winfo_reqwidth())
+                canvas.itemconfig(window_id, width=desired_width)
+            except Exception:
+                pass
 
         table_frame.bind("<Configure>", _on_frame_configure)
         canvas.bind("<Configure>", _on_canvas_configure)
@@ -176,15 +215,79 @@ class ReviewWindow(tk.Toplevel):
         btn_frame = ttk.Frame(self)
         btn_frame.pack(fill=tk.X, padx=pad, pady=pad)
 
-        ttk.Button(btn_frame, text=ui_config.BTN_CANCEL_TEXT, command=self._on_cancel).pack(
-            side=tk.RIGHT
+        zoom_out_btn = ttk.Button(
+            btn_frame,
+            text=ui_config.BTN_ZOOM_OUT_TEXT,
+            command=lambda: self._zoom.adjust(-ui_config.ZOOM_STEP),
+            width=3,
         )
-        ttk.Button(
+        zoom_out_btn.pack(side=tk.LEFT)
+
+        attach_tooltip(
+            zoom_out_btn,
+            ui_config.TOOLTIPS.get("btn_zoom_out", ""),
+            delay_ms=ui_config.TOOLTIP_DELAY_MS,
+            style=tooltip_style,
+        )
+
+        reset_zoom_btn = ttk.Button(
+            btn_frame,
+            text=ui_config.BTN_RESET_ZOOM_TEXT,
+            command=self._zoom.reset,
+        )
+        reset_zoom_btn.pack(side=tk.LEFT, padx=(pad, 0))
+
+        attach_tooltip(
+            reset_zoom_btn,
+            ui_config.TOOLTIPS.get("btn_reset_zoom", ""),
+            delay_ms=ui_config.TOOLTIP_DELAY_MS,
+            style=tooltip_style,
+        )
+
+        ttk.Label(btn_frame, textvariable=self._zoom_label_var).pack(side=tk.LEFT, padx=(pad, 0))
+
+        zoom_in_btn = ttk.Button(
+            btn_frame,
+            text=ui_config.BTN_ZOOM_IN_TEXT,
+            command=lambda: self._zoom.adjust(ui_config.ZOOM_STEP),
+            width=3,
+        )
+        zoom_in_btn.pack(side=tk.LEFT, padx=(pad, 0))
+
+        attach_tooltip(
+            zoom_in_btn,
+            ui_config.TOOLTIPS.get("btn_zoom_in", ""),
+            delay_ms=ui_config.TOOLTIP_DELAY_MS,
+            style=tooltip_style,
+        )
+
+        cancel_btn = ttk.Button(btn_frame, text=ui_config.BTN_CANCEL_TEXT, command=self._on_cancel)
+        cancel_btn.pack(side=tk.RIGHT)
+
+        attach_tooltip(
+            cancel_btn,
+            ui_config.TOOLTIPS.get("btn_cancel", ""),
+            delay_ms=ui_config.TOOLTIP_DELAY_MS,
+            style=tooltip_style,
+        )
+
+        accept_btn = ttk.Button(
             btn_frame,
             text=ui_config.BTN_ACCEPT_TEXT,
             command=self._on_accept,
             style="Accent.TButton",
-        ).pack(side=tk.RIGHT, padx=(0, pad))
+        )
+        accept_btn.pack(side=tk.RIGHT, padx=(0, pad))
+
+        attach_tooltip(
+            accept_btn,
+            ui_config.TOOLTIPS.get("btn_accept", ""),
+            delay_ms=ui_config.TOOLTIP_DELAY_MS,
+            style=tooltip_style,
+        )
+
+    def _on_zoom_change(self, factor: float) -> None:
+        self._zoom_label_var.set(f"Zoom: {int(round(factor * 100))}%")
 
     def _on_cancel(self) -> None:
         self.destroy()
